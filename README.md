@@ -14,6 +14,18 @@ installed with the [Shark2MQTT (s1dave) add-on](https://github.com/s1dave-web/sh
   pad wash frequency, pad dry duration), status, schedule and lifetime stats
 - Find robot, and alerts for errors, dock errors and the dock's water tanks
 
+<p>
+  <img src="images/01_docked.png" width="260" alt="Docked">
+  <img src="images/04_vacuuming.png" width="260" alt="Vacuuming">
+  <img src="images/05_mopping.png" width="260" alt="Mopping">
+</p>
+<p>
+  <img src="images/02_rooms_selected.png" width="260" alt="Picking rooms">
+  <img src="images/03_clean_settings.png" width="260" alt="Clean settings">
+  <img src="images/06_settings.png" width="260" alt="Robot settings">
+</p>
+<p><img src="images/07_docked_dark.png" width="260" alt="Dark theme"></p>
+
 ## Install
 
 **HACS:** HACS → ⋮ → Custom repositories → add
