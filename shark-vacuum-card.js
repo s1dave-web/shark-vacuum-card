@@ -14,7 +14,7 @@
  * normally needs nothing but `entity`.
  */
 
-const CARD_VERSION = "0.1.6";
+const CARD_VERSION = "0.1.7";
 
 // What the card looks for, by domain and the entity-ID suffixes shark2mqtt
 // uses (newest first; older installs may have the name-derived IDs).
@@ -30,6 +30,7 @@ const ENTITY_KEYS = {
   water_flow: [["select", ["water_flow_level", "water_flow"]]],
   clean_all: [["button", ["clean_all_areas"]]],
   next_clean: [["sensor", ["next_scheduled_clean"]]],
+  pad_dry_finishes: [["sensor", ["pad_dry_finishes"]]],
   schedule: [["sensor", ["schedule", "schedule_summary"]]],
   clean_tank: [["sensor", ["clean_water_tank", "clean_tank_status"]]],
   dirty_tank: [["sensor", ["dirty_water_tank", "dirty_tank_status"]]],
@@ -55,7 +56,7 @@ const ENTITY_KEYS = {
 const SETTINGS_SECTIONS = [
   ["Robot", ["stain_led", "stain_uv", "under_glow", "button_sounds"]],
   ["Cleaning", ["recharge_resume", "evacuate_resume"]],
-  ["Dock", ["pad_wash", "pad_dry", "dnd"]],
+  ["Dock", ["pad_wash", "pad_dry", "pad_dry_finishes", "dnd"]],
   ["Status", ["clean_tank", "dirty_tank", "mop_pad", "robot_tank", "battery_health",
               "error", "dock_error", "status_code", "wifi"]],
   ["Schedule", ["schedule", "next_clean"]],
@@ -287,7 +288,7 @@ class SharkVacuumCard extends HTMLElement {
       return;
     }
     const phase = this._st("phase")?.state || "";
-    const accent = ["Mopping", "Washing mop pad", "Preparing to mop"].includes(phase) ? ACCENTS.mop : ACCENTS.vacuum;
+    const accent = ["Mopping", "Washing mop pad", "Preparing to mop", "Drying mop pad"].includes(phase) ? ACCENTS.mop : ACCENTS.vacuum;
     let body;
     if (this._view === "settings") body = this._settingsView();
     else if (this._view === "clean_settings") body = this._cleanSettingsView();
@@ -324,6 +325,11 @@ class SharkVacuumCard extends HTMLElement {
     if (state === "cleaning" && phase && !["Docked", "Idle", "Cleaning"].includes(phase)) return `${phase}${where}`;
     if (state === "cleaning") return `Cleaning${where}`;
     if (phase === "Washing mop pad" || phase === "Preparing to mop") return phase;
+    if (phase === "Drying mop pad") {
+      const end = new Date(this._st("pad_dry_finishes")?.state);
+      return isNaN(end) ? phase
+        : `${phase} · until ${end.toLocaleTimeString(this._hass?.locale?.language, { hour: "2-digit", minute: "2-digit" })}`;
+    }
     if (state === "docked") {
       if (this._st("emptying")?.state === "on") return "Emptying bin";
       const charging = vac.attributes.is_charging;
