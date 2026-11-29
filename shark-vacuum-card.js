@@ -14,7 +14,7 @@
  * normally needs nothing but `entity`.
  */
 
-const CARD_VERSION = "0.1.7";
+const CARD_VERSION = "0.1.8";
 
 // What the card looks for, by domain and the entity-ID suffixes shark2mqtt
 // uses (newest first; older installs may have the name-derived IDs).
@@ -288,7 +288,7 @@ class SharkVacuumCard extends HTMLElement {
       return;
     }
     const phase = this._st("phase")?.state || "";
-    const accent = ["Mopping", "Washing mop pad", "Preparing to mop", "Drying mop pad"].includes(phase) ? ACCENTS.mop : ACCENTS.vacuum;
+    const accent = ["Mopping", "UV stain check", "Washing mop pad", "Preparing to mop", "Drying mop pad"].includes(phase) ? ACCENTS.mop : ACCENTS.vacuum;
     let body;
     if (this._view === "settings") body = this._settingsView();
     else if (this._view === "clean_settings") body = this._cleanSettingsView();
@@ -324,7 +324,7 @@ class SharkVacuumCard extends HTMLElement {
     const where = Array.isArray(rooms) && rooms.length ? ` · ${rooms.join(", ")}` : "";
     if (state === "cleaning" && phase && !["Docked", "Idle", "Cleaning"].includes(phase)) return `${phase}${where}`;
     if (state === "cleaning") return `Cleaning${where}`;
-    if (phase === "Washing mop pad" || phase === "Preparing to mop") return phase;
+    if (["Washing mop pad", "Preparing to mop", "Emptying bin"].includes(phase)) return phase;
     if (phase === "Drying mop pad") {
       const end = new Date(this._st("pad_dry_finishes")?.state);
       return isNaN(end) ? phase
