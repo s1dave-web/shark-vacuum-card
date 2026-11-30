@@ -33,7 +33,7 @@ installed with the [Shark2MQTT (s1dave) add-on](https://github.com/s1dave-web/sh
 then install **Shark Vacuum Card** and reload the browser.
 
 **Manually:** copy `shark-vacuum-card.js` to `/config/www/`, then add
-`/local/shark-vacuum-card.js?v=0.1.8` as a JavaScript module under
+`/local/shark-vacuum-card.js?v=0.1.9` as a JavaScript module under
 Settings → Dashboards → ⋮ → Resources. Bump `?v=` when you update the file.
 
 ## Use

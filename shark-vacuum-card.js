@@ -14,7 +14,7 @@
  * normally needs nothing but `entity`.
  */
 
-const CARD_VERSION = "0.1.8";
+const CARD_VERSION = "0.1.9";
 
 // What the card looks for, by domain and the entity-ID suffixes shark2mqtt
 // uses (newest first; older installs may have the name-derived IDs).
@@ -31,6 +31,9 @@ const ENTITY_KEYS = {
   clean_all: [["button", ["clean_all_areas"]]],
   next_clean: [["sensor", ["next_scheduled_clean"]]],
   pad_dry_finishes: [["sensor", ["pad_dry_finishes"]]],
+  last_clean: [["sensor", ["last_clean_start"]]],
+  last_clean_minutes: [["sensor", ["last_clean_minutes"]]],
+  last_clean_result: [["sensor", ["last_clean_result"]]],
   schedule: [["sensor", ["schedule", "schedule_summary"]]],
   clean_tank: [["sensor", ["clean_water_tank", "clean_tank_status"]]],
   dirty_tank: [["sensor", ["dirty_water_tank", "dirty_tank_status"]]],
@@ -59,6 +62,7 @@ const SETTINGS_SECTIONS = [
   ["Dock", ["pad_wash", "pad_dry", "pad_dry_finishes", "dnd"]],
   ["Status", ["clean_tank", "dirty_tank", "mop_pad", "robot_tank", "battery_health",
               "error", "dock_error", "status_code", "wifi"]],
+  ["Last clean", ["last_clean", "last_clean_minutes", "last_clean_result"]],
   ["Schedule", ["schedule", "next_clean"]],
   ["Lifetime", ["total_cleans", "total_time", "total_area"]],
 ];
@@ -121,6 +125,18 @@ function relativeTime(iso) {
   if (hours < 24) return `in ${hours} h`;
   const days = Math.round(hours / 24);
   return `in ${days} day${days === 1 ? "" : "s"}`;
+}
+
+function pastTime(iso) {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  const mins = Math.round((Date.now() - t) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
 class SharkVacuumCard extends HTMLElement {
@@ -494,7 +510,7 @@ class SharkVacuumCard extends HTMLElement {
         <select class="row-select" data-select="${key}" ${this._ok(key) ? "" : "disabled"} aria-label="${escapeHtml(name)}">${opts}</select></div>`;
     }
     let value = s.state;
-    if (s.attributes.device_class === "timestamp") value = relativeTime(s.state) || s.state;
+    if (s.attributes.device_class === "timestamp") value = relativeTime(s.state) || pastTime(s.state) || s.state;
     else if (s.attributes.unit_of_measurement) {
       const n = Number(s.state);
       value = `${Number.isFinite(n) ? Math.round(n * 10) / 10 : s.state} ${s.attributes.unit_of_measurement}`;
